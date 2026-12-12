@@ -1,0 +1,7 @@
+import {useEffect,useRef} from 'react';
+import {money} from '../data/products.js';
+export default function Cart({open,items,total,onClose,onChange,onCheckout}){
+ const dialog=useRef(null);
+ useEffect(()=>{const el=dialog.current;if(open&&!el.open)el.showModal();if(!open&&el.open)el.close()},[open]);
+ return <dialog ref={dialog} className="cart-panel react-cart" onCancel={onClose} onClick={e=>{if(e.target===dialog.current){const r=dialog.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose()}}} aria-label="Shopping cart"><div className="cart-header"><h2>Your Cart</h2><button className="icon-btn" onClick={onClose} aria-label="Close cart">×</button></div><div className="cart-items">{!items.length&&<p>Your cart is empty.</p>}{items.map(i=><div className="cart-item" key={i.id}><div><strong>{i.name}</strong><br/><small>{i.qty} × {money(i.price)}</small></div><div className="qty"><button className="icon-btn" aria-label={'Remove one '+i.name} onClick={()=>onChange(i.id,-1)}>−</button><span>{i.qty}</span><button className="icon-btn" aria-label={'Add one '+i.name} onClick={()=>onChange(i.id,1)}>+</button></div></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><strong>{money(total)}</strong></div><p>Delivery within India only. Delivery charges, taxes and availability are not yet verified.</p><button className="btn primary full" disabled={!items.length} onClick={onCheckout}>Prepare order request</button></div></dialog>
+}
